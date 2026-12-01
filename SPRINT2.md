@@ -106,4 +106,4 @@ Trong `server`: đặt `TEST_DATABASE_URL` trong `.env`, sau đó chạy `npm te
 
 ## Sprint 3 trở đi
 
-Đây là luồng COD Sprint 2 đã điều chỉnh. Chưa triển khai mô phỏng thanh toán, hủy/hoàn tồn, chuyển trạng thái giao hàng, quản trị tài khoản, báo cáo doanh thu/bán chạy, khuyến mãi và kiểm tra tương thích PC. Danh sách/chi tiết đơn mới chỉ phục vụ xác nhận mua cơ bản, chưa quản lý toàn bộ vòng đời đơn. Công bố demo chung và review với thành viên vẫn là công việc nghiệm thu riêng.
+Đây là luồng COD Sprint 2 đã điều chỉnh. Chưa triển khai mô phỏng thanh toán, hủy/hoàn tồn, chuyển trạng thái giao hàng, quản trị tài khoản, báo cáo doanh thu/bán chạy, khuyến mãi và kiểm tra tương thích PC. Danh sách/chi tiết đơn mới chỉ phục vụ xác nhận mua cơ bản, chưa quản lý toàn bộ vòng đời đơn.
