@@ -8,8 +8,6 @@ Bài tập xây dựng website bán máy tính bằng React, Bootstrap, Express,
 - PostgreSQL đã được cài đặt và đang chạy trên máy
 - Git
 
-Mỗi thành viên chạy frontend, backend và cơ sở dữ liệu riêng trên máy của mình.
-
 ## Thiết lập lần đầu
 
 1. Clone repository và mở terminal tại thư mục gốc của dự án.
@@ -119,4 +117,4 @@ API mới nằm trong `server/src/catalog.js`, `admin-catalog.js` và `commerce.
 - Mô phỏng thanh toán thành công/thất bại và thử lại. Hủy đơn Pending đã thanh toán mô phỏng sẽ ghi Refunded; không có giao dịch tiền thật.
 - Thanh toán COD tách riêng: sau khi giao, Admin phải xác nhận đã thu tiền để chuyển thành Paid.
 
-Cập nhật từ Sprint 2: dừng backend, chép các tệp thay đổi đúng đường dẫn, vào `server` chạy `npx prisma migrate deploy`, rồi `npx prisma generate`; khởi động lại cả hai dev server. Không cần cài thêm thư viện, chạy seed hay reset cơ sở dữ liệu. Giữ `.env`, ảnh tải lên và tài khoản Admin hiện có. Chi tiết API, luồng dữ liệu, quy tắc thanh toán và kiểm thử nằm trong [SPRINT3.md](SPRINT3.md). Triển khai demo dùng chung và nghiệm thu với các thành viên vẫn chưa thực hiện.
+Cập nhật từ Sprint 2: dừng backend, chép các tệp thay đổi đúng đường dẫn, vào `server` chạy `npx prisma migrate deploy`, rồi `npx prisma generate`; khởi động lại cả hai dev server. Không cần cài thêm thư viện, chạy seed hay reset cơ sở dữ liệu. Giữ `.env`, ảnh tải lên và tài khoản Admin hiện có. Chi tiết API, luồng dữ liệu, quy tắc thanh toán và kiểm thử nằm trong [SPRINT3.md](SPRINT3.md).
