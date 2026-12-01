@@ -1,12 +1,12 @@
-# Sprint 1 Browse and access
+# Sprint 1 — Tra cứu và truy cập
 
-Goal: guests can explore products, customers can access and update an account, and the backend distinguishes Customer and Admin access.
+Mục tiêu: khách vãng lai có thể khám phá sản phẩm, khách hàng có thể truy cập và cập nhật tài khoản, backend phân biệt quyền Customer và Admin.
 
-## Apply this update
+## Áp dụng bản cập nhật
 
-Copy the source files into your project, keeping your own `server/.env` and Git history. The original Category migration is unchanged; the new migration adds Sprint 1 tables without deleting existing categories.
+Chép các tệp mã nguồn vào dự án, giữ lại `server/.env` riêng và lịch sử Git. Migration Category ban đầu được giữ nguyên; migration mới bổ sung các bảng Sprint 1 mà không xóa danh mục hiện có.
 
-Inside `server`, run:
+Trong thư mục `server`, chạy:
 
 ```sh
 npm ci
@@ -16,58 +16,58 @@ npx prisma db seed
 npm run dev
 ```
 
-Keep your existing generated SESSION_SECRET, or generate one of at least 32 characters using the README command. Copy optional Admin settings from `.env.example` if needed. In a second terminal, run `npm ci` and `npm run dev` inside `client`.
+Giữ SESSION_SECRET đã tạo hoặc tạo giá trị dài ít nhất 32 ký tự bằng lệnh trong README. Sao chép cấu hình Admin tùy chọn từ `.env.example` nếu cần. Trong terminal thứ hai, chạy `npm ci` và `npm run dev` trong `client`.
 
-## Acceptance checklist
+## Danh sách kiểm tra nghiệm thu
 
-- Browse six seeded products without signing in; change category and open product details.
-- See VND prices, specifications, brand, warranty, and stock. The graphics card demonstrates an out-of-stock state.
-- Hidden products do not appear in lists and return 404 at their detail endpoint.
-- Register with a name, email, and password of 8–128 characters. New users are always Customers.
-- Duplicate emails and invalid inputs return field errors; passwords never appear in API responses.
-- Sign in, reload, edit your name/phone, reload again, and confirm the saved values.
-- Sign out, then confirm the account page requires sign-in again.
-- Customer requests to `/api/admin/overview` return 403; anonymous requests return 401.
-- Create an optional demo Admin using the README instructions and open `/admin`.
-- Try the pages at desktop and mobile widths and navigate controls using the keyboard.
-- Stop/restart the backend and confirm an unexpired session remains valid with the same session secret.
+- Duyệt sáu sản phẩm mẫu khi chưa đăng nhập; đổi danh mục và mở chi tiết sản phẩm.
+- Xem giá VND, thông số, thương hiệu, bảo hành và tồn kho. Card đồ họa minh họa trạng thái hết hàng.
+- Sản phẩm bị ẩn không xuất hiện trong danh sách và endpoint chi tiết trả về 404.
+- Đăng ký bằng họ tên, email và mật khẩu dài 8–128 ký tự. Người dùng mới luôn có quyền Customer.
+- Email trùng và dữ liệu sai trả về lỗi theo trường; mật khẩu không xuất hiện trong phản hồi API.
+- Đăng nhập, tải lại trang, sửa họ tên/số điện thoại, tải lại và xác nhận giá trị đã lưu.
+- Đăng xuất rồi xác nhận trang tài khoản yêu cầu đăng nhập lại.
+- Customer gọi `/api/admin/overview` nhận 403; khách chưa đăng nhập nhận 401.
+- Tạo Admin dùng thử theo README và mở `/admin`.
+- Thử các trang trên màn hình máy tính và điện thoại, điều hướng bằng bàn phím.
+- Dừng và khởi động lại backend, xác nhận phiên chưa hết hạn vẫn hợp lệ với cùng session secret.
 
-## API routes
+## Các route API
 
-| Method | Route | Access |
+| Phương thức | Route | Quyền truy cập |
 | --- | --- | --- |
-| GET | `/api/health` | Public database connectivity check |
-| GET | `/api/categories` | Public |
-| GET | `/api/products?page=1&category=1` | Public; category is optional, page size is 9 |
-| GET | `/api/products/:id` | Public; active products only |
-| GET | `/api/auth/session` | Public; returns safe account fields or null, plus a CSRF token |
-| POST | `/api/auth/register` | Public; name, email, password; phone optional |
-| POST | `/api/auth/login` | Public; email, password |
-| POST | `/api/auth/logout` | Current session |
-| PATCH | `/api/account` | Signed-in active user; name and optional phone |
-| GET | `/api/admin/overview` | Signed-in active Admin only |
+| GET | `/api/health` | Công khai; kiểm tra kết nối cơ sở dữ liệu |
+| GET | `/api/categories` | Công khai |
+| GET | `/api/products?page=1&category=1` | Công khai; danh mục tùy chọn, 9 sản phẩm/trang |
+| GET | `/api/products/:id` | Công khai; chỉ sản phẩm đang bán |
+| GET | `/api/auth/session` | Công khai; trả trường tài khoản an toàn hoặc null, cùng CSRF token |
+| POST | `/api/auth/register` | Công khai; họ tên, email, mật khẩu; số điện thoại tùy chọn |
+| POST | `/api/auth/login` | Công khai; email, mật khẩu |
+| POST | `/api/auth/logout` | Phiên hiện tại |
+| PATCH | `/api/account` | Người dùng đăng nhập và đang hoạt động; họ tên và số điện thoại tùy chọn |
+| GET | `/api/admin/overview` | Chỉ Admin đã đăng nhập và đang hoạt động |
 
-State-changing requests require the session cookie and `X-CSRF-Token` obtained from `/api/auth/session`. Registration/login rotate both the session and token. The frontend API helper handles this. Authenticated routes do not cache responses. Auth attempts are limited to 30 per IP per 15 minutes.
+Yêu cầu thay đổi dữ liệu cần cookie phiên và `X-CSRF-Token` lấy từ `/api/auth/session`. Đăng ký/đăng nhập thay mới cả phiên và token. Hàm hỗ trợ API phía frontend xử lý việc này. Các route xác thực không lưu phản hồi vào bộ nhớ đệm. Số lần xác thực được giới hạn ở 30 lần/IP/15 phút.
 
-## Verification
+## Kiểm thử
 
 ```sh
 # client/
 npm run lint
 npm run build
 
-# server/ (set TEST_DATABASE_URL in .env to include integration tests)
+# server/ (đặt TEST_DATABASE_URL trong .env để chạy cả kiểm thử tích hợp)
 npm test
 ```
 
-Tests create a random schema and apply both committed migrations, then remove that schema. They cover catalog visibility/filtering, database constraints, CSRF, registration, duplicate emails, password hashing, profile changes, session persistence/logout, disabled accounts, authorization, and repeatable seeding. No tests use or modify public tables.
+Các bài kiểm thử tạo schema ngẫu nhiên, áp dụng cả hai migration đã commit rồi xóa schema đó. Phạm vi gồm hiển thị/lọc danh mục sản phẩm, ràng buộc cơ sở dữ liệu, CSRF, đăng ký, email trùng, băm mật khẩu, cập nhật hồ sơ, duy trì phiên/đăng xuất, tài khoản bị khóa, phân quyền và khả năng chạy seed nhiều lần. Không bài kiểm thử nào sử dụng hoặc sửa bảng public.
 
-## Remaining work
+## Công việc còn lại
 
-This is a local Sprint 1 implementation. Deploying a shared demo environment and review by teammates remain acceptance tasks. This delivery has not been published or pushed to the remote repository.
+Đây là bản triển khai Sprint 1 trên máy cá nhân. Triển khai môi trường demo dùng chung và review với thành viên vẫn là công việc nghiệm thu. Bản này chưa được công bố hoặc push lên repository từ xa.
 
-Full search/specification filtering, cart, checkout, order history, catalog editing, and reporting belong to later sprints. Admin overview counts are a small permission demonstration, not the final reporting feature. Email changes, password reset, and email verification are not implemented.
+Tìm kiếm/lọc đầy đủ theo thông số, giỏ hàng, đặt hàng, lịch sử đơn, chỉnh sửa danh mục sản phẩm và báo cáo thuộc các Sprint sau. Số liệu tổng quan Admin chỉ minh họa phân quyền, chưa phải chức năng báo cáo hoàn chỉnh. Chưa triển khai đổi email, đặt lại mật khẩu và xác minh email.
 
-Demo products, specifications, prices, brands, and vector illustrations are fictional. Seeding adds missing records and preserves existing edits; it does not make separate databases identical. Optional Admin seeding never promotes existing Customers or resets their passwords.
+Sản phẩm mẫu, thông số, giá, thương hiệu và hình minh họa vector đều là dữ liệu giả định. Seed bổ sung bản ghi còn thiếu và giữ các chỉnh sửa hiện có; không đồng bộ các cơ sở dữ liệu riêng. Seed Admin tùy chọn không nâng quyền Customer hiện có hoặc đặt lại mật khẩu.
 
-Vite's proxy is for development. Production hosting must separately route `/api` to Express, serve frontend routes through `index.html`, provide HTTPS and secrets, and configure the trusted proxy for the actual hosting environment. Login throttling currently uses one backend process's memory; sessions use PostgreSQL.
+Proxy Vite phục vụ phát triển. Khi triển khai thực tế, máy chủ cần định tuyến riêng `/api` tới Express, phục vụ các route frontend qua `index.html`, cung cấp HTTPS và bí mật cấu hình, đồng thời thiết lập trusted proxy phù hợp môi trường hosting. Giới hạn tần suất đăng nhập hiện dùng bộ nhớ của một tiến trình backend; phiên dùng PostgreSQL.

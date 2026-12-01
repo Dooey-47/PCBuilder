@@ -8,6 +8,8 @@ Bài tập xây dựng website bán máy tính bằng React, Bootstrap, Express,
 - PostgreSQL đã được cài đặt và đang chạy trên máy
 - Git
 
+Mỗi thành viên chạy frontend, backend và cơ sở dữ liệu riêng trên máy của mình.
+
 ## Thiết lập lần đầu
 
 1. Clone repository và mở terminal tại thư mục gốc của dự án.
@@ -94,7 +96,7 @@ Migration đồng bộ cấu trúc cơ sở dữ liệu. Script seed thêm năm 
 Kiểm tra frontend: chạy `npm test`, `npm run lint` và `npm run build` trong `client`.
 Kiểm thử backend: chạy `npm test` trong `server`. Kiểm thử mật khẩu luôn chạy; kiểm thử tích hợp cần đặt `TEST_DATABASE_URL` trong `server/.env`. Tài khoản cơ sở dữ liệu cần quyền tạo schema. Kiểm thử tích hợp tạo và xóa schema tạm riêng, không sửa các bảng đã có.
 
-Xem [SPRINT1.md](SPRINT1.md), [SPRINT2.md](SPRINT2.md) và bản cập nhật mới nhất [SPRINT3.md](SPRINT3.md).
+Xem [SPRINT1.md](SPRINT1.md), [SPRINT2.md](SPRINT2.md), [SPRINT3.md](SPRINT3.md) và bản cập nhật mới nhất [SPRINT4.md](SPRINT4.md).
 
 ## Sprint 2
 
@@ -117,4 +119,14 @@ API mới nằm trong `server/src/catalog.js`, `admin-catalog.js` và `commerce.
 - Mô phỏng thanh toán thành công/thất bại và thử lại. Hủy đơn Pending đã thanh toán mô phỏng sẽ ghi Refunded; không có giao dịch tiền thật.
 - Thanh toán COD tách riêng: sau khi giao, Admin phải xác nhận đã thu tiền để chuyển thành Paid.
 
-Cập nhật từ Sprint 2: dừng backend, chép các tệp thay đổi đúng đường dẫn, vào `server` chạy `npx prisma migrate deploy`, rồi `npx prisma generate`; khởi động lại cả hai dev server. Không cần cài thêm thư viện, chạy seed hay reset cơ sở dữ liệu. Giữ `.env`, ảnh tải lên và tài khoản Admin hiện có. Chi tiết API, luồng dữ liệu, quy tắc thanh toán và kiểm thử nằm trong [SPRINT3.md](SPRINT3.md).
+Cập nhật từ Sprint 2: dừng backend, chép các tệp thay đổi đúng đường dẫn, vào `server` chạy `npx prisma migrate deploy`, rồi `npx prisma generate`; khởi động lại cả hai dev server. Không cần cài thêm thư viện, chạy seed hay reset cơ sở dữ liệu. Giữ `.env`, ảnh tải lên và tài khoản Admin hiện có. Chi tiết API, luồng dữ liệu, quy tắc thanh toán và kiểm thử nằm trong [SPRINT3.md](SPRINT3.md). Triển khai demo dùng chung và nghiệm thu với các thành viên vẫn chưa thực hiện.
+
+## Sprint 4
+
+- Hoàn thiện luồng quản trị đơn hàng từ Sprint 3.
+- Admin tìm kiếm, phân trang và khóa/mở khóa tài khoản Customer.
+- Báo cáo theo khoảng ngày: số đơn, doanh thu, top 5 sản phẩm bán chạy và tối đa 10 sản phẩm có tồn kho từ 0–5.
+- Doanh thu chỉ tính đơn PAID chưa hủy; COD chưa xác nhận thu tiền không được tính.
+- Bổ sung kiểm tra quyền Admin, dữ liệu đầu vào và giao diện bảng cuộn trên màn hình nhỏ.
+
+Đăng nhập Admin và mở Quản trị để truy cập quản lý đơn hàng, quản lý khách hàng và báo cáo. Chi tiết chức năng, giới hạn và hướng dẫn nghiệm thu nằm trong [SPRINT4.md](SPRINT4.md). Sprint 4 chưa chạy bộ test, lint hoặc build.

@@ -1,11 +1,11 @@
-# Sprint 3 — order processing and simulated payment
+# Sprint 3 — Xử lý đơn hàng và thanh toán mô phỏng
 
-This continues the revised Sprint 2 delivery. It completes the local FR-04/FR-05 purchase lifecycle: payment choice, owned order history/details, Pending cancellation and Admin fulfillment. JavaScript, React/Vite/Bootstrap, Express, PostgreSQL and Prisma **7.10.1** remain unchanged.
+Tiếp nối bản Sprint 2 đã điều chỉnh, Sprint này hoàn thành vòng đời mua hàng FR-04/FR-05 trên máy cá nhân: chọn phương thức thanh toán, xem lịch sử/chi tiết đơn của mình, hủy Pending và xử lý đơn bởi Admin. JavaScript, React/Vite/Bootstrap, Express, PostgreSQL và Prisma **7.10.1** được giữ nguyên.
 
-## Apply this update
+## Áp dụng bản cập nhật
 
-1. Stop the backend and frontend. Extract the changed-file ZIP into the existing project root, preserving `client/` and `server/` paths. Merge any edits you made to the same files. The ZIP is relative to the Sprint 2 delivery; apply Sprint 2 first if needed.
-2. From the project root:
+1. Dừng backend và frontend. Giải nén ZIP chứa tệp thay đổi vào thư mục gốc dự án hiện có, giữ đường dẫn `client/` và `server/`. Hợp nhất các chỉnh sửa của bạn trên cùng tệp. ZIP dựa trên bản Sprint 2; áp dụng Sprint 2 trước nếu cần.
+2. Từ thư mục gốc dự án:
 
    ```sh
    cd server
@@ -14,97 +14,97 @@ This continues the revised Sprint 2 delivery. It completes the local FR-04/FR-05
    npm run dev
    ```
 
-3. In a separate terminal from the project root:
+3. Trong terminal riêng từ thư mục gốc dự án:
 
    ```sh
    cd client
    npm run dev
    ```
 
-No new npm dependencies, environment variables, seed run, or database reset are required. Keep your local `.env`, uploads, old migration files and existing Admin credentials. Do not replace earlier migration SQL or run `prisma migrate reset` to apply this update.
+Không cần thêm thư viện npm, biến môi trường, chạy seed hoặc reset cơ sở dữ liệu. Giữ `.env` cục bộ, ảnh tải lên, migration cũ và thông tin đăng nhập Admin. Không thay SQL migration trước đó hoặc chạy `prisma migrate reset` để áp dụng bản cập nhật.
 
-The additive migration adds `SIMULATED`, `REFUNDED`, order versions/timestamps and activity records. Existing orders/items, addresses, totals, accounts and inventory are preserved. An imported order gets one explicitly labelled snapshot event; the migration does not invent its earlier transition history. For future schema edits, continue creating a new named migration with `prisma migrate dev --name ...` and commit it.
+Migration bổ sung `SIMULATED`, `REFUNDED`, phiên bản/mốc thời gian đơn và bản ghi hoạt động. Giữ nguyên đơn/dòng đơn, địa chỉ, tổng tiền, tài khoản và tồn kho hiện có. Đơn được nhập có một sự kiện bản chụp được ghi nhãn rõ ràng; migration không tạo lịch sử chuyển trạng thái giả định. Khi sửa schema sau này, tiếp tục tạo migration mới có tên bằng `prisma migrate dev --name ...` và commit migration.
 
-## Business rules
+## Quy tắc nghiệp vụ
 
-| Area | Implemented behavior |
+| Phạm vi | Hành vi đã triển khai |
 | --- | --- |
-| Fulfillment | Pending → Confirmed → Shipping → Delivered. Only Pending → Cancelled is allowed. No skipping, reversal or reopening. |
-| Cancellation | Customer may cancel an owned Pending order; Admin may cancel a Pending order from its detail screen. Stock restoration, product version increments, order status and activity commit together. Repeated cancellation does not restock again. Hidden products are restored too. |
-| COD | Checkout starts with payment Pending. Fulfillment does not automatically mark it Paid. After delivery, Admin explicitly confirms receipt of the full COD amount. Customers cannot record collection. |
-| Simulation | Checkout reserves inventory and creates a Pending order/payment. Its owner chooses demo success or failure on the receipt. Failure leaves the order Pending and inventory reserved; retry or cancel. Confirmation is blocked until payment succeeds. No real gateway, card data or money is involved. |
-| Paid Pending cancellation | A cancelled, paid simulated order becomes payment Refunded in the same transaction. This is a demo refund only. Cancellation before payment leaves its last payment state Pending/Failed. |
-| Delivered orders | Cannot be cancelled/refunded through this sprint's endpoints. No automatic restocking of delivered orders. Returns and real refunds remain outside scope. |
-| History | Prices, names, SKUs, delivery address and totals remain purchase snapshots. Activity records show fulfillment/payment changes, timestamps and actor role without exposing credentials. |
-| Refresh | Use Refresh details/orders to see changes made elsewhere. Stale mutations get 409 and reload current details. There is no background polling or realtime push. |
+| Xử lý đơn | Pending → Confirmed → Shipping → Delivered. Chỉ cho phép Pending → Cancelled. Không bỏ bước, quay lui hoặc mở lại đơn. |
+| Hủy đơn | Customer có thể hủy đơn Pending của mình; Admin có thể hủy đơn Pending từ trang chi tiết. Hoàn tồn, tăng phiên bản sản phẩm, cập nhật trạng thái và hoạt động được commit cùng nhau. Hủy lặp không hoàn tồn lần nữa. Sản phẩm bị ẩn cũng được hoàn tồn. |
+| COD | Checkout bắt đầu với thanh toán Pending. Xử lý giao hàng không tự chuyển Paid. Sau giao hàng, Admin xác nhận đã thu đủ tiền COD. Customer không được ghi nhận thu tiền. |
+| Mô phỏng | Checkout giữ tồn kho và tạo đơn/thanh toán Pending. Chủ đơn chọn mô phỏng thành công hoặc thất bại tại trang chi tiết. Thất bại giữ đơn Pending và tồn kho đã giữ; có thể thử lại hoặc hủy. Chặn xác nhận đơn cho đến khi thanh toán thành công. Không có cổng thanh toán thật, dữ liệu thẻ hoặc tiền thật. |
+| Hủy đơn Pending đã thanh toán | Đơn mô phỏng đã thanh toán bị hủy sẽ chuyển thanh toán sang Refunded trong cùng transaction. Đây chỉ là hoàn tiền mô phỏng. Hủy trước thanh toán giữ trạng thái thanh toán cuối Pending/Failed. |
+| Đơn đã giao | Không thể hủy/hoàn tiền qua endpoint của Sprint này. Không tự hoàn tồn cho đơn đã giao. Đổi trả và hoàn tiền thật nằm ngoài phạm vi. |
+| Lịch sử | Giá, tên, SKU, địa chỉ giao hàng và tổng tiền được lưu tại thời điểm mua. Bản ghi hoạt động hiển thị thay đổi giao hàng/thanh toán, mốc thời gian và vai trò tác nhân mà không lộ thông tin đăng nhập. |
+| Làm mới | Dùng Refresh details/orders để xem thay đổi ở nơi khác. Thao tác với phiên bản cũ nhận 409 và tải lại chi tiết hiện tại. Không có truy vấn nền định kỳ hoặc cập nhật thời gian thực. |
 
-Pending reservations have no automatic expiry in this exercise. Cancel unused demo orders to release stock. A failed simulation does not create another order or deduct stock again.
+Việc giữ tồn của đơn Pending không tự hết hạn trong bài tập này. Hủy các đơn demo không còn sử dụng để giải phóng tồn. Mô phỏng thất bại không tạo đơn khác hoặc trừ tồn lần nữa.
 
-## Try it
+## Hướng dẫn trải nghiệm
 
-1. **Customer payment failure/retry:** add an in-stock item, checkout with Simulated payment, then choose Simulate failed payment. Verify Failed payment + Pending order and unchanged reserved stock. Choose Simulate successful payment; verify Paid and a new activity entry.
-2. **Refund/cancel:** while the paid simulated order is still Pending, choose Cancel order and confirm. Verify Cancelled + Refunded, stock restored and no further payment controls. Refresh/repeat the request: stock must not increase again.
-3. **COD:** checkout using COD. As your existing Admin, open **Admin → Manage orders**, open its reference, Confirm order → Mark as shipping → Mark as delivered. Payment stays Pending. Choose Record COD collection and explicitly confirm receipt; payment becomes Paid.
-4. **Stale tab:** leave a customer Pending receipt open. Confirm it as Admin in another browser/session. Try cancelling from the old customer tab. It must show a conflict and load Confirmed, with no restoration.
-5. **Privacy:** a different Customer cannot read/cancel/pay that order by ID, or use Admin order endpoints. UI guards supplement backend checks.
-6. **History/queue:** filter by order status, payment status/method and inclusive UTC creation-date range. Customer search uses order reference; Admin can also search recipient and customer email. Filters remain in the URL; pagination uses 10 rows. Open a result and verify original delivery/item/total snapshots.
-7. **Recovery:** refresh after a lost payment/status/cancellation response. Repeated identical terminal actions cannot duplicate stock or activity changes. A lost checkout response still uses Sprint 2's Retry this checkout with the same body/key, even after reload.
+1. **Thanh toán thất bại/thử lại:** thêm sản phẩm còn hàng, checkout bằng Simulated payment, chọn Simulate failed payment. Kiểm tra thanh toán Failed, đơn Pending và tồn đã giữ không đổi. Chọn Simulate successful payment; kiểm tra Paid và hoạt động mới.
+2. **Hoàn tiền/hủy:** khi đơn mô phỏng đã thanh toán vẫn Pending, chọn Cancel order và xác nhận. Kiểm tra Cancelled + Refunded, tồn được hoàn và không còn nút thanh toán. Làm mới/gửi lại yêu cầu: tồn không được tăng lần nữa.
+3. **COD:** checkout bằng COD. Với Admin hiện có, mở **Admin → Manage orders**, mở mã đơn, chọn Confirm order → Mark as shipping → Mark as delivered. Thanh toán vẫn Pending. Chọn Record COD collection và xác nhận đã thu tiền; thanh toán chuyển Paid.
+4. **Tab dữ liệu cũ:** giữ trang chi tiết đơn Pending của khách mở. Xác nhận đơn bằng Admin ở trình duyệt/phiên khác. Thử hủy từ tab khách cũ. Phải báo xung đột và tải trạng thái Confirmed, không hoàn tồn.
+5. **Quyền riêng tư:** Customer khác không thể đọc/hủy/thanh toán đơn theo ID hoặc dùng endpoint Admin. Kiểm tra quyền giao diện bổ trợ kiểm tra backend.
+6. **Lịch sử/danh sách xử lý:** lọc theo trạng thái đơn, trạng thái/phương thức thanh toán và khoảng ngày tạo UTC bao gồm hai đầu. Customer tìm theo mã đơn; Admin còn có thể tìm theo người nhận và email khách. Bộ lọc giữ trong URL; phân trang 10 dòng. Mở kết quả và kiểm tra bản chụp giao hàng/sản phẩm/tổng tiền ban đầu.
+7. **Khôi phục:** làm mới sau khi mất phản hồi thanh toán/trạng thái/hủy. Lặp thao tác kết thúc giống nhau không thể nhân đôi thay đổi tồn hoặc hoạt động. Mất phản hồi checkout vẫn dùng Retry this checkout của Sprint 2 với cùng body/khóa, kể cả sau tải lại.
 
-## File map and data flow
+## Danh sách tệp và luồng dữ liệu
 
-| File | Responsibility |
+| Tệp | Trách nhiệm |
 | --- | --- |
-| `client/src/ShopPages.jsx` | Existing cart and checkout/recovery; checkout now submits the selected COD/SIMULATED method. |
-| `client/src/OrderPages.jsx` | Customer/Admin order lists, filters, detail, progress/activity, payment simulation, cancellation and processing controls. |
-| `client/src/App.jsx` | Routes, Admin queue link and permission-protected screens. |
-| `client/src/api.js` (unchanged) | Sends same-origin JSON requests with session cookies and CSRF headers; returns data/errors to the page. |
-| `server/src/app.js` | Sessions, authentication/CSRF/error middleware and route-module registration. |
-| `server/src/commerce.js` | Existing validated cart, quote and idempotent checkout; now accepts either payment method and records placement. |
-| `server/src/order-management.js` | Owned reads, Admin filtering, transition/payment validation, order locks, atomic cancellation and activity writes. |
-| `server/src/order-data.js` | Explicit safe order/item/event response selection shared by checkout and management. |
-| `server/prisma/schema.prisma`, new migration | Additive database change; earlier migrations are unchanged. |
+| `client/src/ShopPages.jsx` | Giỏ và checkout/khôi phục hiện có; checkout gửi phương thức COD/SIMULATED đã chọn. |
+| `client/src/OrderPages.jsx` | Danh sách đơn Customer/Admin, bộ lọc, chi tiết, tiến trình/hoạt động, mô phỏng thanh toán, hủy và xử lý. |
+| `client/src/App.jsx` | Route, liên kết danh sách đơn Admin và trang được bảo vệ theo quyền. |
+| `client/src/api.js` (giữ nguyên) | Gửi JSON cùng origin với cookie phiên và header CSRF; trả dữ liệu/lỗi cho trang. |
+| `server/src/app.js` | Phiên, middleware xác thực/CSRF/lỗi và đăng ký module route. |
+| `server/src/commerce.js` | Giỏ, báo giá và checkout chống lặp đã kiểm tra; chấp nhận cả hai phương thức thanh toán và ghi nhận đặt đơn. |
+| `server/src/order-management.js` | Đọc đơn thuộc tài khoản, lọc Admin, kiểm tra chuyển trạng thái/thanh toán, khóa đơn, hủy nguyên tử và ghi hoạt động. |
+| `server/src/order-data.js` | Chọn rõ các trường phản hồi đơn/dòng đơn/sự kiện an toàn dùng chung cho checkout và quản lý. |
+| `server/prisma/schema.prisma`, migration mới | Bổ sung cơ sở dữ liệu; migration trước đó được giữ nguyên. |
 
-Checkout: **ShopPages.jsx → api.js → app.js → commerce.js → Prisma/PostgreSQL**. The response refreshes the cart and navigates to the receipt.
+Checkout: **ShopPages.jsx → api.js → app.js → commerce.js → Prisma/PostgreSQL**. Phản hồi làm mới giỏ và chuyển tới chi tiết đơn.
 
-Order actions: **OrderPages.jsx → api.js → app.js → order-management.js → Prisma/PostgreSQL**. The page reloads the saved details, including after an uncertain response. Backend checks ownership/role and current state; FE never supplies trusted totals or stock adjustments.
+Thao tác đơn: **OrderPages.jsx → api.js → app.js → order-management.js → Prisma/PostgreSQL**. Trang tải lại chi tiết đã lưu, kể cả sau phản hồi chưa rõ kết quả. Backend kiểm tra quyền sở hữu/vai trò và trạng thái hiện tại; frontend không cung cấp tổng tiền hoặc điều chỉnh tồn làm dữ liệu tin cậy.
 
-## API contracts
+## Đặc tả API
 
-All paths have the `/api` prefix. Writes require the existing session cookie and `X-CSRF-Token`. For a mutation, read `order.version` from the latest detail response. Invalid input is 422; a conflicting state/version is 409; inaccessible customer order IDs are 404; Admin-only access is 403.
+Mọi đường dẫn có tiền tố `/api`. Thao tác ghi cần cookie phiên hiện có và `X-CSRF-Token`. Trước khi thay đổi, đọc `order.version` từ phản hồi chi tiết mới nhất. Dữ liệu sai trả 422, xung đột trạng thái/phiên bản trả 409, ID đơn khách không có quyền truy cập trả 404, thiếu quyền Admin trả 403.
 
-| Method | Path | Body / purpose |
+| Phương thức | Đường dẫn | Body / mục đích |
 | --- | --- | --- |
-| POST | `/orders` | Existing shipping + `cartToken`, with `paymentMethod: "COD"` or `"SIMULATED"`; unchanged UUID `Idempotency-Key` header. |
-| GET | `/orders` | Owned orders; filters and pagination below. |
-| GET | `/orders/:id` | Owned receipt including `version`, `updatedAt`, items and events. |
-| POST | `/orders/:id/cancel` | `{ "version": 0 }`; Pending only. Already cancelled returns current receipt without another write. |
-| POST | `/orders/:id/simulated-payment` | `{ "version": 0, "outcome": "SUCCESS" }` or `"FAILURE"`; owned Pending simulated order only. Success cannot regress to failure. |
-| GET | `/admin/orders` | All orders, safe customer summary, filters and pagination. |
-| GET | `/admin/orders/:id` | Order detail plus safe customer identity; no password/hash/session fields. |
-| PATCH | `/admin/orders/:id/status` | `{ "version": 0, "status": "CONFIRMED" }`; forward transition or Pending cancellation. |
-| POST | `/admin/orders/:id/collect-cod` | `{ "version": 3 }`; delivered COD only. Repeated collection does not duplicate activity. |
+| POST | `/orders` | Thông tin giao hàng hiện có + `cartToken`, cùng `paymentMethod: "COD"` hoặc `"SIMULATED"`; header UUID `Idempotency-Key` giữ nguyên. |
+| GET | `/orders` | Đơn thuộc tài khoản; bộ lọc và phân trang bên dưới. |
+| GET | `/orders/:id` | Chi tiết đơn của mình gồm `version`, `updatedAt`, dòng đơn và sự kiện. |
+| POST | `/orders/:id/cancel` | `{ "version": 0 }`; chỉ Pending. Đã hủy thì trả chi tiết hiện tại mà không ghi thêm. |
+| POST | `/orders/:id/simulated-payment` | `{ "version": 0, "outcome": "SUCCESS" }` hoặc `"FAILURE"`; chỉ đơn mô phỏng Pending của mình. Thành công không thể quay về thất bại. |
+| GET | `/admin/orders` | Tất cả đơn, tóm tắt thông tin khách an toàn, bộ lọc và phân trang. |
+| GET | `/admin/orders/:id` | Chi tiết đơn và danh tính khách an toàn; không có trường mật khẩu/hash/phiên. |
+| PATCH | `/admin/orders/:id/status` | `{ "version": 0, "status": "CONFIRMED" }`; chuyển tiến hoặc hủy Pending. |
+| POST | `/admin/orders/:id/collect-cod` | `{ "version": 3 }`; chỉ COD đã giao. Ghi nhận thu tiền lặp không nhân đôi hoạt động. |
 
-List query parameters: `page`, `q`, `status`, `paymentStatus`, `paymentMethod`, `after=YYYY-MM-DD`, `before=YYYY-MM-DD`. Dates use inclusive UTC calendar days. Unknown filters/invalid dates are rejected. Lists return `{ orders, total, page, pageSize: 10 }`; detail/mutations return `{ order }`. Checkout retains `{ order, replayed }` and its 201/200 behavior. Mutation bodies are strict and do not accept prices, totals, customer IDs or inventory changes.
+Tham số truy vấn danh sách: `page`, `q`, `status`, `paymentStatus`, `paymentMethod`, `after=YYYY-MM-DD`, `before=YYYY-MM-DD`. Ngày theo lịch UTC, bao gồm cả hai đầu. Bộ lọc không nhận diện/ngày không hợp lệ bị từ chối. Danh sách trả `{ orders, total, page, pageSize: 10 }`; chi tiết/thao tác ghi trả `{ order }`. Checkout giữ `{ order, replayed }` và hành vi 201/200. Body thao tác ghi được kiểm tra nghiêm ngặt, không nhận giá, tổng tiền, ID khách hoặc thay đổi tồn.
 
-## Transactions and retries
+## Giao dịch và thử lại
 
-All order mutations lock the order row using `SELECT ... FOR UPDATE`. Cancellation additionally locks product rows by ascending ID, restores quantities and increments product versions so stale Admin inventory edits cannot overwrite the restoration. It never takes a User row lock; this avoids a lock cycle with checkout's User → Product order. All writes use the transaction's Prisma client; any failure rolls back order, stock, versions and activity together.
+Mọi thao tác thay đổi đơn khóa dòng đơn bằng `SELECT ... FOR UPDATE`. Hủy khóa thêm các dòng sản phẩm theo ID tăng dần, hoàn số lượng và tăng phiên bản sản phẩm để chỉnh tồn từ form Admin cũ không ghi đè phần hoàn tồn. Không khóa dòng User, tránh vòng khóa với thứ tự User → Product của checkout. Mọi thao tác ghi dùng Prisma Client của transaction; nếu lỗi, rollback đồng thời đơn, tồn, phiên bản và hoạt động.
 
-A version check rejects a conflicting action from an outdated screen. Repeating an action whose target state is already current returns the saved order without writing another event; it cannot repeat stock restoration or COD collection. Following a lost response, refresh to determine the outcome before another action. Checkout still relies on its unique customer/idempotency key and request hash, including when replaying an order that has since been cancelled or processed.
+Kiểm tra phiên bản từ chối thao tác xung đột từ màn hình cũ. Lặp thao tác có trạng thái đích đã hiện hành trả đơn đã lưu mà không ghi sự kiện khác; không lặp hoàn tồn hoặc thu COD. Sau khi mất phản hồi, làm mới để xác định kết quả trước thao tác tiếp theo. Checkout vẫn dựa vào khóa duy nhất theo khách/idempotency và hash yêu cầu, kể cả khi gửi lại đơn đã bị hủy hoặc xử lý.
 
-## Verification
+## Kiểm thử
 
-From `server`: set `TEST_DATABASE_URL` to a PostgreSQL test database whose user can create schemas, then run `npm test`. Tests create/drop isolated random schemas. From `client`: `npm test`, `npm run lint`, `npm run build`.
+Từ `server`: đặt `TEST_DATABASE_URL` tới cơ sở dữ liệu kiểm thử PostgreSQL mà người dùng có quyền tạo schema, rồi chạy `npm test`. Kiểm thử tạo/xóa schema ngẫu nhiên riêng. Từ `client`: `npm test`, `npm run lint`, `npm run build`.
 
-Verified on the delivered source:
+Đã xác minh trên mã nguồn bàn giao:
 
-- **47 backend tests** passed on real PostgreSQL 17, including Sprint 1/2 regression coverage; populated Sprint 2 upgrade with item/address/price/stock preservation; ownership/roles/CSRF; strict inputs; repeated cancellation; cancellation vs confirmation; stale Admin versions; concurrent payment outcomes; payment vs cancellation; explicit COD collection; simulated retries/refunds; multi-item rollback and stock-overflow rollback; filtering/pagination; checkout replay after cancellation.
-- **10 frontend tests**, ESLint and production build passed.
-- Fresh `prisma migrate deploy` applied all four migrations. Prisma migration/schema comparison reported **no difference**.
-- Headless Chromium, desktop 1365×1000 and mobile 390×844: actual sign-in, checkout method selection, failed/successful simulation, deliberately lost payment response, customer/Admin cancellation, stale-customer conflict, complete COD fulfillment/collection, filtered histories and Admin queue/detail. No uncaught page errors or horizontal page overflow on checked screens. Mobile tables scroll inside their containers.
+- **47 kiểm thử backend** đạt trên PostgreSQL 17 thực tế, gồm hồi quy Sprint 1/2; nâng cấp dữ liệu Sprint 2 giữ dòng đơn/địa chỉ/giá/tồn; quyền sở hữu/vai trò/CSRF; đầu vào nghiêm ngặt; hủy lặp; hủy và xác nhận đồng thời; phiên bản Admin cũ; kết quả thanh toán đồng thời; thanh toán và hủy; xác nhận thu COD rõ ràng; thử lại/hoàn tiền mô phỏng; rollback nhiều sản phẩm và rollback khi tràn tồn kho; lọc/phân trang; gửi lại checkout sau hủy.
+- **10 kiểm thử frontend**, ESLint và build production đều đạt.
+- `prisma migrate deploy` trên cơ sở dữ liệu mới áp dụng đủ bốn migration. So sánh migration/schema Prisma báo **không có khác biệt**.
+- Chromium headless, desktop 1365×1000 và mobile 390×844: đăng nhập thực tế, chọn phương thức checkout, mô phỏng thất bại/thành công, cố ý mất phản hồi thanh toán, hủy bởi Customer/Admin, xung đột tab khách cũ, hoàn tất giao hàng/thu COD, lọc lịch sử và danh sách/chi tiết Admin. Không có lỗi trang chưa được xử lý hoặc tràn ngang toàn trang trên màn hình đã kiểm tra. Bảng trên mobile cuộn trong khung.
 
-## Remaining acceptance and scope
+## Phạm vi và nghiệm thu còn lại
 
-Local implementation and verification are complete. The technical document's Definition of Done also requires review/integration and a demonstration on a shared environment: deployment and teammate acceptance remain pending. This delivery does not publish the application or change shared infrastructure. Each teammate's local database/uploads remain independent.
+Triển khai và xác minh cục bộ đã hoàn thành. Definition of Done trong tài liệu kỹ thuật còn yêu cầu review/tích hợp và demo trên môi trường chung: triển khai và nghiệm thu cùng thành viên vẫn đang chờ. Bản bàn giao chưa công bố ứng dụng hoặc thay đổi hạ tầng chung. Cơ sở dữ liệu/ảnh tải lên cục bộ của từng thành viên vẫn độc lập.
 
-Sprint 4 account administration and reporting, real payment integration, returns, promotions and compatibility tools remain outside this update. The new Refunded simulation state must be excluded from any future paid-revenue calculation.
+Quản trị tài khoản và báo cáo Sprint 4, tích hợp thanh toán thật, đổi trả, khuyến mãi và công cụ tương thích nằm ngoài bản cập nhật. Trạng thái mô phỏng Refunded mới phải được loại khỏi mọi phép tính doanh thu đã thanh toán sau này.
